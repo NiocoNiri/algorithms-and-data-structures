@@ -27,7 +27,8 @@ jobs:
 
       - name: Run all tests
         id: tests
-        run: python -m pytest -v
+        shell: bash
+        run: python -m pytest -v --color=no | tee "$RUNNER_TEMP/pytest-results.txt"
 
       - name: Send result to Telegram
         if: always()
@@ -41,10 +42,14 @@ jobs:
             exit 0
           fi
 
+          summary=$(grep -E '^=+ .+ in [0-9.]+s =+$' "$RUNNER_TEMP/pytest-results.txt" 2>/dev/null | tail -n 1 | sed -E 's/^=+ (.*) =+$/\1/' || true)
+          summary=${summary:-"pytest не сформировал итоговую строку"}
+
           curl --fail-with-body --silent --show-error \
             --max-time 30 \
             -X POST \
             "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
             --data-urlencode "text=Тесты ${GITHUB_REPOSITORY}: ${TEST_RESULT}
+          ${summary}
           Подробности: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
