@@ -1,27 +1,35 @@
-from hs_table import append_table, delete_table, find_table, locate
+from hs_table import hs_table
 
 
-def test_table(monkeypatch, capsys):
-    t = [[]]
-    data = iter(["a", "1", "b", "2", "a", "b", "a"])
-    monkeypatch.setattr("builtins.input", lambda: next(data))
+def test_append_and_find():
+    table = hs_table(4)
 
-    append_table(t)
-    assert t == [[("a", "1")]]
+    table.append_table(1, "one")
+    table.append_table(2, "two")
 
-    append_table(t)
-    assert len(t) == 2
-
-    capsys.readouterr()
-    find_table(t)
-    find_table(t)
-    assert capsys.readouterr().out == "1\n2\n"
-
-    delete_table(t)
-    assert locate(t, "a")[1] is False
-    assert locate(t, "b")[1] is True
+    assert table.find_table(1) == "one"
+    assert table.find_table(2) == "two"
 
 
 def test_collision():
-    t = [[], [(1, "10")]]
-    assert locate(t, 3) == (0, False)
+    table = hs_table(4)
+
+    table.append_table(1, "one")
+    table.append_table(4, "four")
+
+    assert table.find_table(1) == "one"
+    assert table.find_table(4) == "four"
+
+
+def test_delete_and_reuse_cell():
+    table = hs_table(4)
+    table.append_table(1, "one")
+    table.append_table(2, "two")
+
+    table.delete_table(1)
+
+    assert table.table[1] == []
+    assert table.find_table(2) == "two"
+
+    table.append_table(1, "new")
+    assert table.find_table(1) == "new"

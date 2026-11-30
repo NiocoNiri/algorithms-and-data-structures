@@ -1,69 +1,58 @@
-def locate(t, k):
-    n = len(t)
-    i = hash(k) % n
-    free = None
+# хэш таблица
+# вставка O(n)
+# поиск O(n)
+# удаление O(n)
 
-    for _ in range(n):
-        c = t[i]
-        if c is None:
-            if free is None:
-                free = i
-        elif not c:
-            if free is None:
-                free = i
-            break
-        elif c[0][0] == k:
-            return i, True
+class hs_table:
 
-        i = (i + 1) % n
+    def __init__(self, rang):
+        self.set_rang(rang)
+        self.table = []
+        self.emptines = 0
+        for i in range(self.rang):
+            self.table.append([])
+        print(self.table)
 
-    return free, False
+    def set_rang(self, rang):
+        if rang < 0:
+            raise ValueError("Возраст не может быть отрицательным")
+        self.rang = rang
 
+    def append_table(self, key, vallue):
 
-def expand_table(t):
-    new = [[] for _ in range(len(t) * 2)]
-    for c in t:
-        if c:
-            k, _ = c[0]
-            i, _ = locate(new, k)
-            new[i] = c
-    t[:] = new
+        if self.emptines == self.rang:
+            for i in range(self.rang):
+                self.table.append([])
+            self.rang *= 2
 
+        h = hash(key) % (self.rang-1)
+        key_vallue = key, vallue
 
-def append_table(t):
-    k = input()
-    v = input()
-    i, _ = locate(t, k)
-    if i is None:
-        expand_table(t)
-        i, _ = locate(t, k)
-        print(f"Таблица расширена до {len(t)} ячеек.")
+        while self.table[h] != []:
+            print(h)
+            h += 1
+            if h == self.rang:
+                h = -1
 
-    t[i] = [(k, v)]
-    print(t)
+        self.table[h] = tuple(key_vallue)
+        print(self.table)
+        self.emptines += 1
 
+    def find_table(self, find_key):
+        h = hash(find_key) % (self.rang-1)
+        while True:
+            if find_key == self.table[h][0]:
+                return self.table[h][1]
+                break
+            else:
+                h += 1
 
-def find_table(t):
-    k = input()
-    i, found = locate(t, k)
-    if found:
-        print(t[i][0][1])
-    else:
-        print("Ключ не найден.")
-
-
-def delete_table(t):
-    k = input()
-    i, found = locate(t, k)
-    if found:
-        t[i] = None
-        print(t)
-    else:
-        print("Ключ не найден.")
-
-
-if __name__ == "__main__":
-    t = [[] for _ in range(8)]
-    append_table(t)
-    find_table(t)
-    delete_table(t)
+    def delete_table(self, find_key):
+        h = hash(find_key) % (self.rang-1)
+        while True:
+            if find_key == self.table[h][0]:
+                self.table[h] = []
+                return self.table[h]
+                break
+            else:
+                h += 1
